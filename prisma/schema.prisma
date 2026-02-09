@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Branch {
+  id       String  @id @default(uuid())
+  name     String
+  code     String  @unique
+  children Child[]
+  classes  Class[]
+}
+
+model Class {
+  id          String  @id @default(uuid())
+  classNumber Int
+  branchId    String
+  children    Child[]
+  branch      Branch  @relation(fields: [branchId], references: [id])
+
+  @@unique([branchId, classNumber])
+}
+
+model Child {
+  id          String   @id @default(uuid())
+  displayId   String   @unique
+
+  saintName   String
+  fullName    String
+
+  birthDate   DateTime?
+  baptismDate DateTime?
+
+  fatherName  String?
+  motherName  String?
+
+  address     String?
+  phoneNumber String?
+
+  branchId    String
+  ClassId     String?
+  createdAt   DateTime @default(now())
+
+  class       Class?   @relation(fields: [ClassId], references: [id])
+  branch      Branch   @relation(fields: [branchId], references: [id])
+
+  checkins    Checkin[]
+}
+
+model IdCounter {
+  branchCode   String
+  classNumber  Int
+  currentValue Int?   @default(0)
+
+  @@id([branchCode, classNumber])
+}
+
+model Checkin {
+  id       String   @id @default(uuid())
+
+  childId  String
+  child    Child    @relation(fields: [childId], references:[id])
+
+  date     DateTime
+  mas      Boolean?  @default(false) // Tham dự Thánh Lễ
+  reading  Boolean?  @default(false) // Đọc Lời Chúa
+  speech   Boolean?  @default(false) // Phát biểu
+  sacrifice Boolean?  @default(false) // Hy Sinh - Bác Ái
+  behavior Boolean?  @default(false) // Tác phong kỷ luật
+
+  points   Int
+  createdAt DateTime @default(now())
+
+  @@unique([childId, date])
+}
+
+model PointRule {
+  id      String @id @default(uuid())
+  key     String @unique
+  value   Int
+}
