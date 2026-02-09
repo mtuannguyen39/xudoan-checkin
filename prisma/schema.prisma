@@ -26,14 +26,29 @@ model Class {
 }
 
 model Child {
-  id        String   @id @default(uuid())
-  displayId String   @unique
-  fullName  String
-  branchId  String
-  ClassId   String?
-  createdAt DateTime @default(now())
-  class     Class?   @relation(fields: [ClassId], references: [id])
-  branch    Branch   @relation(fields: [branchId], references: [id])
+  id          String   @id @default(uuid())
+  displayId   String   @unique
+
+  saintName   String
+  fullName    String
+
+  birthDate   DateTime?
+  baptismDate DateTime?
+
+  fatherName  String?
+  motherName  String?
+
+  address     String?
+  phoneNumber String?
+
+  branchId    String
+  ClassId     String?
+  createdAt   DateTime @default(now())
+
+  class       Class?   @relation(fields: [ClassId], references: [id])
+  branch      Branch   @relation(fields: [branchId], references: [id])
+
+  checkins    Checkin[]
 }
 
 model IdCounter {
@@ -42,4 +57,29 @@ model IdCounter {
   currentValue Int?   @default(0)
 
   @@id([branchCode, classNumber])
+}
+
+model Checkin {
+  id       String   @id @default(uuid())
+
+  childId  String
+  child    Child    @relation(fields: [childId], references:[id])
+
+  date     DateTime
+  mas      Boolean?  @default(false) // Tham dự Thánh Lễ
+  reading  Boolean?  @default(false) // Đọc Lời Chúa
+  speech   Boolean?  @default(false) // Phát biểu
+  sacrifice Boolean?  @default(false) // Hy Sinh - Bác Ái
+  behavior Boolean?  @default(false) // Tác phong kỷ luật
+
+  points   Int
+  createdAt DateTime @default(now())
+
+  @@unique([childId, date])
+}
+
+model PointRule {
+  id      String @id @default(uuid())
+  key     String @unique
+  value   Int
 }

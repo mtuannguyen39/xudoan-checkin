@@ -1,4 +1,4 @@
-import { PrismaClient } from "../app/generated/prisma/client";
+import { PrismaClient } from "../generated/prisma/client";
 const prisma = new PrismaClient({} as any);
 
 async function main() {
@@ -33,9 +33,23 @@ async function main() {
         },
       });
     }
+    await prisma.pointRule.createMany({
+      data: [
+        { key: "mass", value: 1 },
+        { key: "reading", value: 1 },
+        { key: "speech", value: 1 },
+        { key: "sacrifice", value: 1 },
+        { key: "behavior", value: 1 },
+      ],
+    });
   }
 }
 
 main()
   .then(() => console.log("Seed done"))
-  .finally(() => prisma.$disconnect());
+  .finally(() => prisma.$disconnect())
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
+  });
